@@ -1,10 +1,32 @@
 class Product:
     def __init__(self, name: str, description: str, price: float, quantity: int):
-        """Инициализация Product"""
         self.name = name
         self.description = description
-        self.price = price
+        self.__price = price
         self.quantity = quantity
+
+    @property
+    def price(self):
+        return self.__price
+
+    @price.setter
+    def price(self, new_price: float):
+        if new_price <= 0:
+            print("Цена не должна быть нулевая или отрицательная")
+        else:
+            self.__price = new_price
+
+    @classmethod
+    def new_product(cls, product_data: dict):
+        return cls(
+            name=product_data.get('name', ''),
+            description=product_data.get('description', ''),
+            price=product_data.get('price', 0.0),
+            quantity=product_data.get('quantity', 0)
+        )
+
+    def __repr__(self):
+        return f"Product(name='{self.name}', price={self.__price}, quantity={self.quantity})"
 
 
 class Category:
@@ -14,57 +36,61 @@ class Category:
     def __init__(self, name: str, description: str, products: list):
         self.name = name
         self.description = description
-        self.products = products
+        self.__products = products
 
         Category.category_count += 1
         Category.product_count += len(products)
 
+    def add_product(self, product):
+        self.__products.append(product)
+        Category.product_count += 1
 
-if __name__ == "__main__": # pragma: no cover
-    product1 = Product(
-        "Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5
-    )
-    product2 = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
-    product3 = Product("Xiaomi Redmi Note 11", "1024GB, Синий", 31000.0, 14)
+    @property
+    def products(self):
+        result = ""
+        for product in self.__products:
+            price_str = f"{product.price} руб."
+            result += f"{product.name}, {price_str} Остаток: {product.quantity} шт.\n"
+        return result.rstrip()
 
-    print(product1.name)
-    print(product1.description)
-    print(product1.price)
-    print(product1.quantity)
+    @property
+    def products_list(self):
+        return self.__products
 
-    print(product2.name)
-    print(product2.description)
-    print(product2.price)
-    print(product2.quantity)
+    def __repr__(self):
+        return f"Category(name='{self.name}', products_count={len(self.__products)})"
 
-    print(product3.name)
-    print(product3.description)
-    print(product3.price)
-    print(product3.quantity)
 
-    category1 = Category(
-        "Смартфоны",
-        "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни",
-        [product1, product2, product3],
-    )
+if __name__ == "__main__":  # pragma: no cover
+    product1 = Product("Телефон", "Смартфон", 50000.0, 10)
+    product2 = Product("Ноутбук", "Игровой", 100000.0, 5)
 
-    print(category1.name == "Смартфоны")
-    print(category1.description)
-    print(len(category1.products))
-    print(category1.category_count)
-    print(category1.product_count)
+    category = Category("Электроника", "Техника", [product1])
 
-    product4 = Product('55" QLED 4K', "Фоновая подсветка", 123000.0, 7)
-    category2 = Category(
-        "Телевизоры",
-        "Современный телевизор, который позволяет наслаждаться просмотром, станет вашим другом и помощником",
-        [product4],
-    )
+    print("Добавляем продукт в категорию:")
+    category.add_product(product2)
 
-    print(category2.name)
-    print(category2.description)
-    print(len(category2.products))
-    print(category2.products)
+    print("\nСписок товаров через геттер:")
+    print(category.products)
 
-    print(Category.category_count)
-    print(Category.product_count)
+    print("\nКоличество продуктов в категории:", len(category.products_list))
+    print("Общее количество продуктов:", Category.product_count)
+
+    print("\nСоздание продукта через класс-метод:")
+    product_data = {
+        'name': 'Планшет',
+        'description': 'Графический',
+        'price': 70000.0,
+        'quantity': 8
+    }
+    product3 = Product.new_product(product_data)
+    print(f"Создан: {product3}")
+
+    print("\nПроверка сеттера цены:")
+    print("Текущая цена:", product1.price)
+    product1.price = 45000.0
+    print("Новая цена:", product1.price)
+
+    print("\nПопытка установить отрицательную цену:")
+    product1.price = -1000.0
+    print("Цена после попытки:", product1.price)
